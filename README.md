@@ -1,9 +1,7 @@
-# Gesture-control
-# 🖱️ Mac Air Mouse Control (Cyberpunk HUD v4)
+# 🖱️ Hand Gesture Control
 
 [![Platform: macOS](https://img.shields.io/badge/Platform-macOS-000000?logo=apple&logoColor=white)](https://apple.com)
 [![Python: 3.14](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Control your computer in the air. This project uses your webcam to track hand gestures for cursor movement, clicking, zooming, volume, and window management.
 
@@ -13,7 +11,7 @@
 * **Air Navigation**: Move your index finger to control the system cursor.
 * **Precision Mode**: Automatically slows down the cursor near window close/minimize/maximize buttons for pixel-perfect accuracy.
 * **Smart Gestures**: Use two fingers to left-click, pinch and move fingers to zoom, and thumbs-up/down to adjust volume.
-* **Cyberpunk HUD**: A cinematic overlay with real-time hand landmarks, scan lines, and live gesture labels.
+* **HUD Overlay**: A real-time overlay with hand landmarks, scan lines, and live gesture labels.
 
 ---
 
@@ -42,8 +40,8 @@ This project requires **Python**.
 It is highly recommended to use a virtual environment to keep your dependencies organized.
 
 ```bash
-#clone the repo.
-git clone https://github.com/bhavyavashisth/HandTrack-MacControl.git
+# Clone the repository.
+git clone <repository-url>
 # Create the environment
 python3.11 -m venv gesture_env
 

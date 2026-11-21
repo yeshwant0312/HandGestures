@@ -117,7 +117,7 @@ HandTrack-MacControl/
 **Purpose:** All visual display and rendering functions
 
 **Contains:**
-- `draw_scanlines()` - Cyberpunk scanline effect
+- `draw_scanlines()` - HUD scanline effect
 - `draw_scan_beam()` - Animated scanning beam
 - `draw_border_and_corners()` - HUD frame with corners
 - `draw_precision_badge()` - Traffic-light zone indicator
