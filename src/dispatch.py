@@ -11,18 +11,17 @@ from src.config import (
 )
 from src.helpers import (
     lerp, confirm_gesture, media_play_pause, volume_up,
-    volume_down, zoom_in, zoom_out, win_maximise, win_quit, open_app
+    volume_down, zoom_in, zoom_out, win_maximise, win_quit
 )
 from src.gesture import pinch_distance_ratio
 import src.state as state
 
 # ═══════════════════════════════════════════════════════════
-#  TRANSITION MACHINE  (FIST ↔ PALM)
+#  TRANSITION MACHINE  (PALM → FIST)
 # ═══════════════════════════════════════════════════════════
 def check_transition(current):
     """
-    Detects when user transitions from FIST→PALM (maximise) or
-    PALM→FIST (quit). The previous gesture is remembered for
+    Detects when user transitions from PALM→FIST (quit). The previous gesture is remembered for
     PREV_GESTURE_WINDOW seconds so the user has time to make the
     transition naturally. Each transition fires only once per occurrence.
     """
@@ -36,8 +35,6 @@ def check_transition(current):
     state.prev_gesture_t = now
     if now - previous_time > PREV_GESTURE_WINDOW:
         return None
-    if previous == "FIST" and current == "PALM":
-        return "FIST_TO_PALM"
     if previous == "PALM" and current == "FIST":
         return "PALM_TO_FIST"
     return None
@@ -88,6 +85,13 @@ def dispatch_three_fingers(now):
         state.last_click_time = now
         state.flash_message("● RIGHT CLICK")
 
+def dispatch_four_fingers(now):
+    """Double-click once when the four-finger gesture starts."""
+    if now - state.last_click_time > CLICK_COOLDOWN:
+        pyautogui.doubleClick()
+        state.last_click_time = now
+        state.flash_message("● LEFT DOUBLE CLICK")
+
 def dispatch_pinch_zoom(lm):
     """Map changes in pinch width to incremental application zoom."""
     ratio = pinch_distance_ratio(lm)
@@ -113,11 +117,16 @@ def dispatch_fist(now):
         state.flash_message("⏯  MEDIA PLAY/PAUSE")
 
 def dispatch_idx_ring(now):
-    """Handle index+ring gesture (open VS Code)."""
-    if confirm_gesture("IDX_RING") and now - state.last_app_time > APP_COOLDOWN:
-        open_app("Visual Studio Code")
+    """Maximise the active window when index+ring is held."""
+    if (
+        not state.idx_ring_active
+        and confirm_gesture("IDX_RING")
+        and now - state.last_app_time > APP_COOLDOWN
+    ):
+        win_maximise()
         state.last_app_time = now
-        state.flash_message("⬡  OPEN VS CODE")
+        state.idx_ring_active = True
+        state.flash_message("⬜  WINDOW MAXIMISED")
 
 # ═══════════════════════════════════════════════════════════
 #  MAIN DISPATCH
@@ -131,15 +140,15 @@ def dispatch(gesture, lm):
         state.pinch_prev_ratio = None
     if gesture != "TWO":
         state.two_finger_active = False
+    if gesture != "FOUR":
+        state.four_finger_active = False
+    if gesture != "IDX_RING":
+        state.idx_ring_active = False
     if gesture not in ("THUMB_UP", "THUMB_DOWN"):
         state.volume_gesture_active = None
 
-    # ── transition check: FIST<->PALM ───────────────────────
+    # ── transition check: PALM→FIST ────────────────────────
     transition = check_transition(gesture)
-    if transition == "FIST_TO_PALM":
-        win_maximise()
-        state.flash_message("⬜  WINDOW MAXIMISED")
-        return
     if transition == "PALM_TO_FIST":
         win_quit()
         state.flash_message("✕  QUIT APP  (Cmd+Q)")
@@ -150,6 +159,10 @@ def dispatch(gesture, lm):
         dispatch_cursor(lm)
     elif gesture == "THREE":
         dispatch_three_fingers(now)
+    elif gesture == "FOUR":
+        if not state.four_finger_active:
+            dispatch_four_fingers(now)
+        state.four_finger_active = True
     elif gesture == "TWO":
         if not state.two_finger_active:
             dispatch_two_finger_click(now)

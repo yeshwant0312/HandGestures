@@ -9,6 +9,27 @@ def point(x, y):
 
 
 class GestureStabilityTests(unittest.TestCase):
+    def test_classifier_recognizes_index_ring_and_horns_poses(self):
+        for extended_indices in ((0, 2), (0, 3)):
+            landmarks = [point(0.5, 0.8) for _ in range(21)]
+            landmarks[2] = point(0.45, 0.65)
+            landmarks[3] = point(0.35, 0.65)
+            landmarks[4] = point(0.35, 0.65)
+
+            for i, (mcp, pip, tip) in enumerate(
+                ((5, 6, 8), (9, 10, 12), (13, 14, 16), (17, 18, 20))
+            ):
+                x = 0.2 + i * 0.04
+                landmarks[mcp] = point(x, 0.5)
+                landmarks[pip] = point(
+                    x, 0.35 if i in extended_indices else 0.4
+                )
+                landmarks[tip] = point(
+                    x, 0.2 if i in extended_indices else 0.5
+                )
+
+            self.assertEqual(classify_gesture(landmarks), "IDX_RING")
+
     def test_pinch_threshold_scales_with_hand_size(self):
         small_hand = [point(0, 0) for _ in range(21)]
         small_hand[4] = point(0.104, 0.10)
@@ -47,6 +68,19 @@ class GestureStabilityTests(unittest.TestCase):
             landmarks[pip] = point(x, 0.35)
             landmarks[tip] = point(x, 0.2)
         self.assertEqual(classify_gesture(landmarks), "TWO")
+
+    def test_classifier_recognizes_four_fingers_without_thumb(self):
+        landmarks = [point(0.5, 0.8) for _ in range(21)]
+        landmarks[2] = point(0.45, 0.65)
+        landmarks[3] = point(0.35, 0.65)
+        landmarks[4] = point(0.35, 0.65)
+        for mcp, pip, tip in ((5, 6, 8), (9, 10, 12), (13, 14, 16), (17, 18, 20)):
+            x = 0.2 + mcp / 100
+            landmarks[mcp] = point(x, 0.5)
+            landmarks[pip] = point(x, 0.35)
+            landmarks[tip] = point(x, 0.2)
+
+        self.assertEqual(classify_gesture(landmarks), "FOUR")
 
     def test_gesture_change_requires_two_matching_detections(self):
         stabilizer = GestureStabilizer()
@@ -95,6 +129,25 @@ class GestureStabilityTests(unittest.TestCase):
         landmarks[17] = point(0.37, 0.5)
         landmarks[18] = point(0.37, 0.62)
         landmarks[20] = point(0.37, 0.60)
+
+        self.assertEqual(classify_gesture(landmarks), "PINCH")
+
+    def test_classifier_recognizes_touching_thumb_and_straight_index_as_pinch(self):
+        landmarks = [point(0.5, 0.8) for _ in range(21)]
+        landmarks[2] = point(0.45, 0.65)
+        landmarks[3] = point(0.35, 0.4)
+        landmarks[4] = point(0.251, 0.2)
+
+        for i, (mcp, pip, tip) in enumerate(
+            ((5, 6, 8), (9, 10, 12), (13, 14, 16), (17, 18, 20))
+        ):
+            x = 0.25 + i * 0.04
+            landmarks[mcp] = point(x, 0.5)
+            landmarks[pip] = point(x, 0.35 if i == 0 else 0.4)
+            landmarks[tip] = point(
+                0.25 if i == 0 else x,
+                0.2 if i == 0 else 0.5,
+            )
 
         self.assertEqual(classify_gesture(landmarks), "PINCH")
 

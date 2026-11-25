@@ -13,12 +13,16 @@ class DispatchClickTests(unittest.TestCase):
     def setUp(self):
         state.last_click_time = 0.0
         state.two_finger_active = False
+        state.four_finger_active = False
+        state.idx_ring_active = False
         state.pinch_prev_ratio = None
         state.volume_gesture_active = None
         state.last_volume_time = 0.0
 
     def tearDown(self):
         state.two_finger_active = False
+        state.four_finger_active = False
+        state.idx_ring_active = False
         state.pinch_prev_ratio = None
         state.volume_gesture_active = None
 
@@ -33,6 +37,31 @@ class DispatchClickTests(unittest.TestCase):
             dispatch.dispatch("TWO", [])
 
         self.assertEqual(click.call_count, 2)
+
+    @patch("src.dispatch.pyautogui.doubleClick")
+    def test_held_four_finger_gesture_double_clicks_once_until_release(self, double_click):
+        clock = [10.0]
+        with patch("src.dispatch.time.monotonic", side_effect=lambda: clock[0]):
+            dispatch.dispatch("FOUR", [])
+            dispatch.dispatch("FOUR", [])
+            dispatch.dispatch("UNKNOWN", [])
+            clock[0] = 11.0
+            dispatch.dispatch("FOUR", [])
+
+        self.assertEqual(double_click.call_count, 2)
+
+    @patch("src.dispatch.confirm_gesture", return_value=True)
+    @patch("src.dispatch.win_maximise")
+    def test_held_index_ring_gesture_maximises_window(self, maximise, _confirm):
+        state.last_app_time = 0.0
+        with patch(
+            "src.dispatch.time.monotonic",
+            side_effect=[10.0, 10.0, 12.1, 12.1],
+        ):
+            dispatch.dispatch("IDX_RING", [])
+            dispatch.dispatch("IDX_RING", [])
+
+        maximise.assert_called_once()
 
     @patch("src.dispatch.zoom_in")
     @patch("src.dispatch.zoom_out")
@@ -78,14 +107,14 @@ class DispatchClickTests(unittest.TestCase):
         self.assertEqual(volume_up.call_count, 3)
         self.assertEqual(volume_down.call_count, 2)
 
-    def test_fist_palm_transitions_are_detected_in_both_directions(self):
+    def test_only_palm_to_fist_transition_is_detected(self):
         state.prev_gesture = "NONE"
         state.prev_gesture_t = 0.0
         with patch("src.dispatch.time.monotonic", side_effect=[1.0, 1.5, 2.0, 2.5]):
             self.assertIsNone(dispatch.check_transition("FIST"))
-            self.assertEqual(dispatch.check_transition("PALM"), "FIST_TO_PALM")
+            self.assertIsNone(dispatch.check_transition("PALM"))
             self.assertEqual(dispatch.check_transition("FIST"), "PALM_TO_FIST")
-            self.assertEqual(dispatch.check_transition("PALM"), "FIST_TO_PALM")
+            self.assertIsNone(dispatch.check_transition("PALM"))
 
     @patch("src.dispatch.pyautogui.moveTo")
     @patch("src.dispatch.time.monotonic", return_value=10.0)

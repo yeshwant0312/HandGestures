@@ -24,6 +24,8 @@ cursor_last_update = None
 last_click_time  = 0.0
 pinch_prev_ratio = None
 two_finger_active = False
+four_finger_active = False
+idx_ring_active = False
 volume_gesture_active = None
 last_app_time    = 0.0
 last_volume_time = 0.0
@@ -35,7 +37,7 @@ last_media_time  = 0.0
 gesture_start    = {}       # gesture_name -> first-seen time
 
 # ═══════════════════════════════════════════════════════════
-#  TRANSITION MACHINE (FIST ↔ PALM)
+#  TRANSITION MACHINE (PALM → FIST)
 # ═══════════════════════════════════════════════════════════
 prev_gesture     = "NONE"
 prev_gesture_t   = 0.0

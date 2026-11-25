@@ -105,24 +105,24 @@ def classify_gesture(lm):
     Classify the hand gesture based on landmarks.
     
     Returns one of:
-        POINT, PINCH, THREE, TWO, FIST, PALM, THUMB_UP, THUMB_DOWN,
+        POINT, PINCH, FOUR, THREE, TWO, FIST, PALM, THUMB_UP, THUMB_DOWN,
         IDX_RING, UNKNOWN
     """
     up = finger_states(lm)
     n  = sum(up)
     thumb, index, middle, ring, pinky = up
 
-    # A pinch requires a bent index touching the thumb, avoiding false
-    # pinch detection while pointing or making a closed fist.
-    if thumb and is_pinch(lm) and not index and not middle and not ring and not pinky:
+    # Thumb-index contact identifies a pinch even if the index still looks extended.
+    if thumb and is_pinch(lm) and not middle and not ring and not pinky:
         return "PINCH"
     if thumb and not index and not middle and not ring and not pinky:
         return "THUMB_UP" if lm[4].y < lm[2].y else "THUMB_DOWN"
 
     if n == 0:                                              return "FIST"
     if n == 5:                                              return "PALM"
+    if index and middle and ring and pinky and not thumb:   return "FOUR"
     if index  and not middle and not ring  and not pinky:              return "POINT"
     if index  and middle and not ring and not pinky:                   return "TWO"
     if index  and middle and ring and not pinky:                       return "THREE"
-    if index  and not middle and ring and not pinky:                   return "IDX_RING"
+    if index and not middle and (ring != pinky):                       return "IDX_RING"
     return "UNKNOWN"

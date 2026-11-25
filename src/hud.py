@@ -126,14 +126,17 @@ def draw_transition_hints(frame, gesture):
     """Draw transition and gesture instructions."""
     h, w = frame.shape[:2]
     font = cv2.FONT_HERSHEY_SIMPLEX
-    if gesture == "FIST":
-        cv2.putText(frame, "open palm → MAXIMISE",
-                    (w - 230, h - 60), font, 0.38, C_CYAN, 1)
-    elif gesture == "PALM":
+    if gesture == "PALM":
         cv2.putText(frame, "close fist → QUIT APP",
                     (w - 232, h - 60), font, 0.38, C_CYAN, 1)
     elif gesture == "TWO":
         cv2.putText(frame, "hold two fingers to left-click",
+                    (w - 250, h - 60), font, 0.36, C_YELLOW, 1)
+    elif gesture == "FOUR":
+        cv2.putText(frame, "four fingers → left double-click",
+                    (w - 250, h - 60), font, 0.36, C_YELLOW, 1)
+    elif gesture == "IDX_RING":
+        cv2.putText(frame, "hold index + ring or horns to maximise",
                     (w - 250, h - 60), font, 0.36, C_YELLOW, 1)
     elif gesture == "PINCH":
         cv2.putText(frame, "move thumb and index apart/closer to zoom",

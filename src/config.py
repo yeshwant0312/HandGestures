@@ -27,7 +27,7 @@ FINGER_EXTENSION_ANGLE = 150    # joint angle in degrees for an extended finger
 # ═══════════════════════════════════════════════════════════
 #  GESTURE TIMING
 # ═══════════════════════════════════════════════════════════
-GESTURE_HOLD_SEC    = 0.80      # hold for media and VS Code gestures
+GESTURE_HOLD_SEC    = 0.80      # hold for media and window-management gestures
 CLICK_COOLDOWN      = 0.35
 APP_COOLDOWN        = 2.0
 VOLUME_REPEAT_INTERVAL = 0.18   # volume steps while a thumb gesture is held
@@ -80,11 +80,12 @@ SHORT_LABELS = {
     "PINCH"    : "PINCH: MOVE APART/CLOSE TO ZOOM",
     "THREE"    : "RIGHT CLICK",
     "TWO"      : "2 FINGERS: LEFT CLICK",
-    "FIST"     : "FIST  [→ palm: MAXIMISE]",
+    "FOUR"     : "4 FINGERS: LEFT DOUBLE CLICK",
+    "FIST"     : "FIST: MEDIA PLAY/PAUSE",
     "PALM"     : "PALM  [→ fist: QUIT APP]",
     "THUMB_UP" : "THUMBS UP: VOLUME UP",
     "THUMB_DOWN": "THUMBS DOWN: VOLUME DOWN",
-    "IDX_RING" : "OPEN VS CODE (hold)",
+    "IDX_RING" : "MAXIMISE: HOLD INDEX+RING OR HORNS",
     "UNKNOWN"  : "—",
     "NONE"     : "—",
 }

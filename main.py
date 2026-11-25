@@ -9,16 +9,16 @@
 ║                                 (auto precision near ●●● btns)  ║
 ║  CLICKS                                                          ║
 ║  🤏  Pinch open/close       →  Zoom in/out                      ║
-║    3️⃣  3 fingers             →  Right click                      ║
+║  3️⃣  3 fingers             →  Right click                      ║
 ║  ✌  2 fingers              →  Left click                       ║
+║  4 fingers (no thumb)      →  Left double-click                ║
 ║  WINDOW MANAGEMENT                                               ║
-║    ✊→🖐  Fist then Palm     →  Maximise                         ║
 ║    🖐→✊  Palm then Fist     →  Quit app                         ║
+║    🤘  Horns or Index+Ring   →  Maximise                         ║
 ║  MEDIA / SYSTEM                                                  ║
 ║    ✊  Fist (hold 0.8s)      →  Media Play/Pause                 ║
 ║    👍  Thumbs up             →  Volume up                        ║
 ║    👎  Thumbs down           →  Volume down                      ║
-║    🤘  Index+Ring            →  Open VS Code                    ║
 ╠══════════════════════════════════════════════════════════════════╣
 ║  INSTALL:  pip install opencv-python mediapipe pyautogui numpy  ║
 ║  RUN:      python3 gesture_control.py                           ║
@@ -33,14 +33,24 @@ import numpy as np
 import time
 import platform
 import sys
+from pathlib import Path
 
-from src.config import CAM_W, CAM_H, WIN_W, WIN_H
+from src.config import CAM_W, CAM_H, WIN_W, WIN_H, SHORT_LABELS
 from src.gesture import GestureStabilizer, classify_gesture, pinch_distance_ratio
 from src.hud import draw_hud
 from src.dispatch import dispatch
 import src.state as state
 
 gesture_stabilizer = GestureStabilizer()
+
+def print_recognized_operation(gesture):
+    """Print each recognized non-cursor operation once when it changes."""
+    if gesture in ("POINT", "UNKNOWN", "NONE"):
+        return
+    label = SHORT_LABELS.get(gesture)
+    if label:
+        print(f"[RECOGNIZED] {label}")
+
 
 if platform.system() != "Darwin":
     print("[WARN] Designed for macOS. Some features may not work on other OS.")
@@ -85,14 +95,14 @@ def print_legend():
         "║  🤏  Pinch open/close  →  Zoom in/out                 ║",
         "║  3️⃣  3 fingers         →  Right click                 ║",
         "║  ✌  2 fingers          →  Left click                  ║",
+        "║  4 fingers (no thumb)  →  Left double-click           ║",
         "╠══════════════════════════════════════════════════════╣",
-        "║  ✊→🖐 Fist then Palm  →  Maximise                    ║",
         "║  🖐→✊ Palm then Fist  →  Quit app                    ║",
+        "║  🤘  Horns or Index+Ring → Maximise                    ║",
         "╠══════════════════════════════════════════════════════╣",
         "║  ✊  Fist hold         →  Media play/pause            ║",
         "║  👍  Thumbs up         →  Volume up                   ║",
         "║  👎  Thumbs down       →  Volume down                 ║",
-        "║  🤘  Index+Ring        →  Open VS Code               ║",
         "╠══════════════════════════════════════════════════════╣",
         "║  Press  Q  in HUD window to quit                     ║",
         "╚══════════════════════════════════════════════════════╝",
@@ -120,10 +130,11 @@ def main():
     cv2.resizeWindow("GESTURE CTRL", WIN_W, WIN_H)
 
     # Initialize MediaPipe Hand Landmarker
+    model_path = Path(__file__).resolve().parent / "hand_landmarker.task"
     mp_hand_options = mp.tasks.vision.HandLandmarkerOptions(
         running_mode=mp.tasks.vision.RunningMode.LIVE_STREAM,
         num_hands=1,
-        base_options=mp.tasks.BaseOptions(model_asset_path='hand_landmarker.task'),
+        base_options=mp.tasks.BaseOptions(model_asset_path=str(model_path)),
         min_hand_detection_confidence=0.55,
         min_tracking_confidence=0.5,
         result_callback=on_live_result,
@@ -131,6 +142,7 @@ def main():
     hands = mp.tasks.vision.HandLandmarker.create_from_options(mp_hand_options)
 
     last_dispatch_time = 0
+    last_reported_gesture = None
     
     try:
         while True:
@@ -163,6 +175,9 @@ def main():
 
             if callback_time != last_dispatch_time:
                 last_dispatch_time = callback_time
+                if gesture != last_reported_gesture:
+                    print_recognized_operation(gesture)
+                    last_reported_gesture = gesture
                 if lm_list:
                     # Clear old gestures
                     for k in list(state.gesture_start.keys()):

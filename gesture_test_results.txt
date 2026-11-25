@@ -1,0 +1,25 @@
+test_classifier_recognizes_four_fingers_without_thumb (tests.test_gesture_stability.GestureStabilityTests.test_classifier_recognizes_four_fingers_without_thumb) ... ok
+test_classifier_recognizes_index_ring_and_horns_poses (tests.test_gesture_stability.GestureStabilityTests.test_classifier_recognizes_index_ring_and_horns_poses) ... ok
+test_classifier_recognizes_pinch_as_distinct_from_thumb_pose (tests.test_gesture_stability.GestureStabilityTests.test_classifier_recognizes_pinch_as_distinct_from_thumb_pose) ... ok
+test_classifier_recognizes_touching_thumb_and_straight_index_as_pinch (tests.test_gesture_stability.GestureStabilityTests.test_classifier_recognizes_touching_thumb_and_straight_index_as_pinch) ... ok
+test_classifier_recognizes_two_fingers_and_thumb_directions (tests.test_gesture_stability.GestureStabilityTests.test_classifier_recognizes_two_fingers_and_thumb_directions) ... ok
+test_cursor_gesture_activates_without_extra_stabilization_frame (tests.test_gesture_stability.GestureStabilityTests.test_cursor_gesture_activates_without_extra_stabilization_frame) ... ok
+test_gesture_change_requires_two_matching_detections (tests.test_gesture_stability.GestureStabilityTests.test_gesture_change_requires_two_matching_detections) ... ok
+test_joint_angle_is_consistent_for_rotated_extended_finger (tests.test_gesture_stability.GestureStabilityTests.test_joint_angle_is_consistent_for_rotated_extended_finger) ... ok
+test_missing_hand_resets_stabilizer_immediately (tests.test_gesture_stability.GestureStabilityTests.test_missing_hand_resets_stabilizer_immediately) ... ok
+test_pinch_stays_active_until_fingers_separate (tests.test_gesture_stability.GestureStabilityTests.test_pinch_stays_active_until_fingers_separate) ... ok
+test_pinch_threshold_scales_with_hand_size (tests.test_gesture_stability.GestureStabilityTests.test_pinch_threshold_scales_with_hand_size) ... ok
+test_cursor_moves_responsively_toward_finger (tests.test_dispatch_click.DispatchClickTests.test_cursor_moves_responsively_toward_finger) ... ok
+test_cursor_snaps_to_screen_corners_inside_camera_frame (tests.test_dispatch_click.DispatchClickTests.test_cursor_snaps_to_screen_corners_inside_camera_frame) ... ok
+test_cursor_workspace_maps_to_all_screen_edges (tests.test_dispatch_click.DispatchClickTests.test_cursor_workspace_maps_to_all_screen_edges) ... ok
+test_held_four_finger_gesture_double_clicks_once_until_release (tests.test_dispatch_click.DispatchClickTests.test_held_four_finger_gesture_double_clicks_once_until_release) ... ok
+test_held_index_ring_gesture_maximises_window (tests.test_dispatch_click.DispatchClickTests.test_held_index_ring_gesture_maximises_window) ... ok
+test_held_two_finger_gesture_clicks_once_until_release (tests.test_dispatch_click.DispatchClickTests.test_held_two_finger_gesture_clicks_once_until_release) ... ok
+test_only_palm_to_fist_transition_is_detected (tests.test_dispatch_click.DispatchClickTests.test_only_palm_to_fist_transition_is_detected) ... ok
+test_pinching_in_and_out_changes_zoom (tests.test_dispatch_click.DispatchClickTests.test_pinching_in_and_out_changes_zoom) ... ok
+test_thumb_volume_repeats_while_held_and_stops_when_released (tests.test_dispatch_click.DispatchClickTests.test_thumb_volume_repeats_while_held_and_stops_when_released) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.012s
+
+OK
