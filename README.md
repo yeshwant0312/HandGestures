@@ -1,3 +1,11 @@
+## Project Maintainer
+
+Yeshwant Malladi
+
+## Project Overview
+
+A real-time hand gesture recognition and computer control system
+using Python, OpenCV and MediaPipe.
 # 🖱️ Hand Gesture Control
 
 [![Platform: macOS](https://img.shields.io/badge/Platform-macOS-000000?logo=apple&logoColor=white)](https://apple.com)
